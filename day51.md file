@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>EduReplay — Capstone Package</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root{
+    --navy:#0F1631; --navy2:#1B2340; --card:#1E2748; --card-border:#2A335A;
+    --orange:#E8622C; --white:#F5F6FA; --gray:#AEB4C7; --green:#34B37E; --red:#D6534A;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; background:var(--navy); color:var(--white);
+    font-family:'Segoe UI', Arial, sans-serif; line-height:1.55;
+  }
+  h1,h2,h3,h4{font-family:'Segoe UI', Arial, sans-serif; margin:0;}
+  a{color:var(--orange);}
+  .wrap{max-width:980px; margin:0 auto; padding:0 32px;}
+
+  /* Nav */
+  nav{
+    position:sticky; top:0; z-index:50; background:rgba(15,22,49,0.92);
+    backdrop-filter:blur(6px); border-bottom:1px solid var(--card-border);
+  }
+  nav .wrap{display:flex; align-items:center; justify-content:space-between; padding:14px 32px;}
+  nav .brand{font-weight:800; font-size:18px; letter-spacing:0.5px;}
+  nav .brand span{color:var(--orange);}
+  nav ul{list-style:none; display:flex; gap:26px; margin:0; padding:0;}
+  nav a{color:var(--gray); text-decoration:none; font-size:14px; font-weight:600;}
+  nav a:hover{color:var(--white);}
+
+  /* Cover */
+  .cover{padding:90px 0 70px; position:relative; overflow:hidden;}
+  .cover .kicker{color:var(--orange); font-weight:700; letter-spacing:2px; font-size:13px; margin-bottom:14px;}
+  .cover h1{font-size:56px; font-weight:800;}
+  .cover .sub{color:var(--gray); font-style:italic; font-size:20px; margin-top:14px;}
+  .cover .meta{color:var(--gray); font-size:14px; margin-top:26px;}
+  .blob{position:absolute; border-radius:50%; background:var(--orange); opacity:0.12; filter:blur(2px);}
+
+  /* Sections */
+  section.doc{padding:60px 0;}
+  section.doc + section.doc{border-top:1px solid var(--card-border);}
+  .doc-kicker{color:var(--orange); font-weight:700; letter-spacing:2px; font-size:13px; margin-bottom:10px;}
+  .doc h2.doc-title{font-size:34px; font-weight:800; margin-bottom:8px;}
+  .doc .doc-sub{color:var(--gray); font-style:italic; margin-bottom:30px;}
+
+  h3.section-h{
+    font-size:22px; font-weight:800; color:var(--white); margin-top:42px; margin-bottom:14px;
+    padding-bottom:10px; border-bottom:2px solid var(--orange);
+  }
+  h4.sub-h{font-size:17px; font-weight:700; color:var(--orange); margin-top:22px; margin-bottom:8px;}
+  p{color:#DADEEA; margin:0 0 12px;}
+  ul,ol{color:#DADEEA; padding-left:22px; margin:0 0 14px;}
+  li{margin-bottom:6px;}
+  strong{color:var(--white);}
+
+  table{width:100%; border-collapse:collapse; margin:18px 0 24px; font-size:14px;}
+  th{background:var(--navy2); color:var(--white); text-align:left; padding:10px 12px; font-size:13px;}
+  td{padding:10px 12px; border-top:1px solid var(--card-border); color:#DADEEA; vertical-align:top;}
+  tr:nth-child(even) td{background:rgba(255,255,255,0.02);}
+  .tag{display:inline-block; padding:4px 10px; border-radius:6px; font-size:12px; font-weight:800; color:var(--navy);}
+  .tag.ship{background:var(--green);}
+  .tag.stretch{background:var(--orange);}
+  .tag.out{background:var(--gray);}
+
+  .code{
+    background:#12182F; border:1px solid var(--card-border); border-radius:8px;
+    padding:14px 16px; font-family:Consolas, monospace; font-size:13px; color:#B7C0E0;
+    white-space:pre-wrap; margin:14px 0;
+  }
+
+  /* Blueprint days */
+  .day-card{
+    background:var(--card); border:1px solid var(--card-border); border-radius:14px;
+    padding:30px 32px; margin:26px 0;
+  }
+  .day-eyebrow{color:var(--orange); font-weight:800; font-size:13px; letter-spacing:1.5px;}
+  .day-card h3{font-size:26px; font-weight:800; margin:6px 0 4px;}
+  .day-card .day-sub{color:var(--gray); font-style:italic; margin-bottom:18px;}
+  .blk-label{font-weight:800; color:var(--white); font-size:15px; margin-top:20px; margin-bottom:8px;}
+  .cutoff{
+    background:rgba(214,83,74,0.12); border:1px solid var(--red); border-radius:8px;
+    padding:12px 16px; margin-top:16px; font-size:14px; color:#F3D6D3;
+  }
+  .checkpoint{
+    background:rgba(52,179,126,0.12); border:1px solid var(--green); border-radius:8px;
+    padding:12px 16px; margin-top:16px; font-size:14px; color:#CDEFDF;
+  }
+
+  /* Risk grid */
+  .risk-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:16px 0 24px;}
+  .risk-card{background:var(--card); border:1px solid var(--card-border); border-radius:10px; padding:18px;}
+  .risk-card .rt{font-weight:800; color:var(--white); margin-bottom:6px;}
+  .risk-card .rd{color:var(--gray); font-size:13px; margin-bottom:8px;}
+  .risk-card .rm{color:#CDEFDF; font-size:13px;}
+
+  /* Pitch deck slide replicas */
+  .deck-slide{
+    background:var(--navy2); border:1px solid var(--card-border); border-radius:16px;
+    padding:40px 44px; margin:26px 0; min-height:260px; position:relative; overflow:hidden;
+  }
+  .deck-kicker{color:var(--orange); font-weight:800; letter-spacing:2px; font-size:12px;}
+  .deck-title{font-size:26px; font-weight:800; margin:10px 0 20px; max-width:720px;}
+  .feat-row{display:flex; align-items:center; justify-content:space-between; background:var(--card); border:1px solid var(--card-border); border-radius:10px; padding:14px 18px; margin-bottom:10px;}
+  .feat-row .fn{font-weight:700; min-width:220px;}
+  .feat-row .fd{color:var(--gray); font-size:14px; flex:1; padding:0 16px;}
+  .stat-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:10px;}
+  .stat-card{background:var(--card); border:1px solid var(--card-border); border-radius:10px; padding:20px;}
+  .stat-num{font-size:30px; font-weight:800; color:var(--orange);}
+  .stat-txt{color:var(--white); font-size:14px; margin-top:10px;}
+  .flow-row{display:flex; align-items:stretch; gap:8px; margin-top:14px; flex-wrap:wrap;}
+  .flow-step{flex:1; min-width:150px; background:var(--card); border:1px solid var(--card-border); border-radius:10px; padding:16px;}
+  .flow-step.hi{background:var(--orange); color:var(--navy);}
+  .flow-step .fnum{font-weight:800; font-size:13px;}
+  .future-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px 30px; margin-top:14px;}
+  .future-item{display:flex; align-items:center; gap:12px; color:var(--white); font-size:14px;}
+  .future-num{background:rgba(232,98,44,0.2); color:var(--orange); font-weight:800; border-radius:6px; width:26px; height:26px; display:flex; align-items:center; justify-content:center; font-size:12px; flex:none;}
+  .vision-line{font-size:26px; font-weight:800; line-height:1.4; max-width:800px;}
+  .vision-sub{color:var(--gray); font-style:italic; margin-top:16px;}
+
+  footer{padding:40px 0 80px; text-align:center; color:var(--gray); font-size:13px;}
+
+  @media(max-width:700px){
+    .cover h1{font-size:38px;}
+    nav ul{gap:14px;}
+    .risk-grid, .stat-grid, .future-grid{grid-template-columns:1fr;}
+    .day-card{padding:22px;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand">Edu<span>Replay</span></div>
+    <ul>
+      <li><a href="#prd">PRD</a></li>
+      <li><a href="#blueprint">Blueprint</a></li>
+      <li><a href="#pitch">Pitch Deck</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="cover">
+  <div class="blob" style="width:280px;height:280px; right:-80px; top:20px;"></div>
+  <div class="blob" style="width:160px;height:160px; right:120px; top:200px;"></div>
+  <div class="wrap">
+    <div class="kicker">AB TALKS · 10-DAY CAPSTONE · FULL PACKAGE</div>
+    <h1>EduReplay v1.0</h1>
+    <div class="sub">The AI Intelligence Layer for Lecture Revision</div>
+    <div class="meta">PRD · Implementation Blueprint (Days 2–10) · Pitch Deck &nbsp;—&nbsp; Author: Manish &nbsp;—&nbsp; Status: Approved for Build</div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- PRD -->
+<!-- ============================================================ -->
+<section class="doc" id="prd">
+  <div class="wrap">
+    <div class="doc-kicker">PRODUCT REQUIREMENTS DOCUMENT</div>
+    <h2 class="doc-title">EduReplay v1.0</h2>
+    <div class="doc-sub">The AI Intelligence Layer for Lecture Revision</div>
+
+    <h3 class="section-h">1. Problem Statement</h3>
+    <p>Engineering students attend 40+ lectures a week. When attention breaks — a missed class, a distracted five minutes, a late arrival — there is no structured way to recover the missed content. Revision before exams relies on inconsistent personal notes or unstructured full-length recordings with no topic indexing, no summaries, and no way to search for a specific concept. This creates a learning-continuity gap that disproportionately affects backbenchers, latecomers, and absentees.</p>
+    <p>EduReplay's full vision (see original hackathon pitch) is an end-to-end pipeline: record the lecture, clean the video, transcribe it, and auto-generate structured revision material. This PRD scopes v1.0 to the hardest and most valuable part of that pipeline — the AI intelligence layer that turns raw lecture content into structured, searchable revision material — deliberately deferring video capture and processing to a documented future phase.</p>
+
+    <h3 class="section-h">2. Goals & Success Metrics</h3>
+    <p><strong>Primary goal:</strong> Prove that a pasted lecture transcript can be automatically turned into labeled chapters and usable revision notes, with a working, deployed, publicly demoable v1.0 by Day 10.</p>
+    <p><strong>Day 10 success looks like:</strong> A live-hosted link (not localhost) that reliably demos chapter segmentation and notes generation on a real transcript, backed by a pitch deck that presents this honestly as the intelligence layer of a larger EduReplay vision.</p>
+    <p>Success metrics for this capstone:</p>
+    <ul>
+      <li>Chapters and notes generate correctly on at least 3 distinct test transcripts, including messy/rambling ones.</li>
+      <li>2–3 classmates can use the deployed link unassisted and describe the output as useful.</li>
+      <li>Deployed link works with zero setup for a first-time visitor (no local server, no API key of the developer's exposed).</li>
+      <li>Pitch deck clearly separates what is built (v1.0) from what is future scope (v2), with no overclaiming.</li>
+    </ul>
+
+    <h3 class="section-h">3. Target Users</h3>
+    <p><strong>Primary:</strong> Engineering college students, especially those who miss content due to distraction, absence, or lateness, who currently rely on inconsistent notes or unindexed YouTube lectures.</p>
+    <p><strong>Secondary (stretch, not required for v1.0):</strong> Faculty, who currently field the same student doubts repeatedly each year and could point students to structured revision material instead.</p>
+    <p><strong>Testing plan:</strong> 2–3 classmates test with realistic dummy transcripts before Day 10. Faculty testing is a stretch goal, not a Day 10 requirement, since faculty availability is outside the builder's control on this timeline.</p>
+
+    <h3 class="section-h">4. Scope — v1.0 Feature Set</h3>
+    <p>Features are prioritized in build order. Anything below the MUST SHIP line is built only if time remains, and is cut without renegotiation if the schedule slips — see Section 6 for the exact cutoff rule.</p>
+    <table>
+      <tr><th>Feature</th><th>Description</th><th>Priority</th></tr>
+      <tr><td><strong>Chapter / Topic Segmentation</strong></td><td>Splits a pasted transcript into labeled, ordered topic chapters via Gemini API.</td><td><span class="tag ship">MUST SHIP</span></td></tr>
+      <tr><td><strong>Section Notes Generation</strong></td><td>Concise auto-generated revision notes per chapter.</td><td><span class="tag ship">MUST SHIP</span></td></tr>
+      <tr><td><strong>Lecture History (localStorage)</strong></td><td>Every processed lecture saved locally; browsable list of past lectures.</td><td><span class="tag ship">MUST SHIP</span></td></tr>
+      <tr><td><strong>Q&A Search with Source Attribution</strong></td><td>Ask a question, get an answer plus the chapter/section it came from.</td><td><span class="tag stretch">STRETCH – build 2nd</span></td></tr>
+      <tr><td><strong>Auto-Generated Revision Quiz</strong></td><td>Short quiz per chapter, generated from that chapter's content.</td><td><span class="tag stretch">STRETCH – cut first</span></td></tr>
+      <tr><td><strong>Video/Audio Capture & Processing</strong></td><td>Camera recording, silence removal, Whisper transcription (original hackathon pitch).</td><td><span class="tag out">OUT OF SCOPE (v2)</span></td></tr>
+    </table>
+
+    <h3 class="section-h">5. Explicitly Out of Scope for v1.0</h3>
+    <ul>
+      <li>Live audio/video lecture capture (camera or microphone recording).</li>
+      <li>Automated video editing / silence and noise removal (MoviePy or equivalent).</li>
+      <li>Speech-to-text transcription (Whisper or any ASR) — v1.0 takes typed/pasted transcript text as input.</li>
+      <li>Any backend server, database, authentication, or multi-user accounts — v1.0 is a single-file client-side app with per-browser localStorage.</li>
+      <li>LMS integrations, institutional subscription/billing model, nationwide deployment — these remain future business-model scope, not part of a 10-day capstone.</li>
+    </ul>
+    <p>These are not abandoned — they are the natural v2/v3 roadmap and are named as such in the Pitch Deck.</p>
+
+    <h3 class="section-h">6. Priority & Cutoff Rule (binding)</h3>
+    <p>Given a realistic build budget of roughly 9–18 total hours across the remaining days, features are built strictly in this order, and this order is not renegotiated mid-build:</p>
+    <ol>
+      <li>Chapter / topic segmentation</li>
+      <li>Section notes generation</li>
+      <li>Lecture history (localStorage)</li>
+      <li>Q&A search with source attribution</li>
+      <li>Auto-generated revision quiz</li>
+    </ol>
+    <p><strong>Rule:</strong> a feature is only started once the previous one passes its own test criteria (see Implementation Blueprint). If Day 7 arrives and Q&A search is not complete, quiz generation is cut automatically. If chapters/notes/history are solid but Q&A is not, ship without Q&A rather than ship a broken Q&A feature. This rule exists specifically to prevent Day-9 scope panic.</p>
+
+    <h3 class="section-h">7. Technical Constraints & Architecture Decisions</h3>
+    <p><strong>Platform:</strong> Single self-contained HTML file (HTML + CSS + vanilla JS or React-via-CDN), consistent with the builder's proven 60-Day Claude AI Challenge build pattern. No backend, no build step.</p>
+    <p><strong>AI provider:</strong> Google Gemini API (free tier), called directly from the client. Chosen because it is the most capable model available at zero cost with no credit card required, unlike Anthropic's Claude API which has no standing free tier for production use. This is a deliberate, documented trade-off: the demo is branded as Gemini-powered, not Claude-powered.</p>
+    <p><strong>API key handling:</strong> The user's own Gemini API key is entered into the app at runtime and stored only in that browser's localStorage — never hardcoded into the shipped file, since a static HTML file's source is fully visible to anyone who opens it.</p>
+    <p><strong>Persistence:</strong> Browser localStorage only. Each processed lecture (transcript + generated chapters + notes + any stretch-feature output) is saved as a browsable history entry. No server-side database.</p>
+    <p><strong>Deployment:</strong> Static hosting (e.g., GitHub Pages or equivalent free static host) so the demo link works over the internet without the builder's laptop running.</p>
+    <p><strong>Test data:</strong> Realistic, messy dummy transcripts (tangents, filler phrases, non-linear structure) authored specifically to stress-test chapter-detection quality — not clean textbook-style text.</p>
+
+    <h3 class="section-h">8. Risks & Mitigations</h3>
+    <div class="risk-grid">
+      <div class="risk-card"><div class="rt">Only 1–2 hrs/day available</div><div class="rd">Four stretch features could each eat unpredictable debugging time.</div><div class="rm">Mitigation: Strict priority order + automatic cutoff rule (Section 6).</div></div>
+      <div class="risk-card"><div class="rt">Builder new to APIs/frontend</div><div class="rd">Unfamiliar tooling (backend, auth, DB) multiplies risk of stalling.</div><div class="rm">Mitigation: No backend; reuse proven single-file pattern from prior builds.</div></div>
+      <div class="risk-card"><div class="rt">Gemini free-tier limits</div><div class="rd">Rate limits could interrupt testing or a live demo.</div><div class="rm">Mitigation: Test early with real usage; keep pre-generated demo output as backup.</div></div>
+      <div class="risk-card"><div class="rt">Overclaiming to judges</div><div class="rd">Pitching this as full EduReplay risks credibility if asked to show video capture.</div><div class="rm">Mitigation: Pitch deck explicitly labels this as the intelligence layer, video capture as future scope.</div></div>
+    </div>
+
+    <h3 class="section-h">9. Deliverables for This Capstone</h3>
+    <ul>
+      <li>This PRD.</li>
+      <li>A day-by-day Implementation Blueprint (Days 2–10) with enough detail that a fresh AI session can continue the build each day without re-planning.</li>
+      <li>A judge-ready Pitch Deck (Problem, Users, Solution, Features, Technical Approach, Future Scope, Vision).</li>
+      <li>A deployed, working v1.0 link by Day 10, demoing at minimum chapter segmentation and notes generation.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- BLUEPRINT -->
+<!-- ============================================================ -->
+<section class="doc" id="blueprint">
+  <div class="wrap">
+    <div class="doc-kicker">IMPLEMENTATION BLUEPRINT</div>
+    <h2 class="doc-title">EduReplay — Days 2 through 10</h2>
+    <div class="doc-sub">Single source of truth for the remainder of the capstone.</div>
+    <p><strong>How to use this document:</strong> Each day is self-contained. If you start a fresh AI conversation on any given day, share the PRD plus this document, tell it which day you're on, and it has everything needed to continue — no re-planning or re-architecting required. Do not skip the binding cutoff rules in Days 6–7; they exist specifically to protect Day 10 from schedule slippage.</p>
+
+    <!-- DAY 2 -->
+    <div class="day-card">
+      <div class="day-eyebrow">DAY 2</div>
+      <h3>Setup: Environment, API Key, Test Data</h3>
+      <div class="day-sub">Get every tool in place and prove the Gemini API works before writing any app logic.</div>
+
+      <div class="blk-label">🎯 Objective</div>
+      <p>End of today: you can call the Gemini API successfully from a browser console, and you have 3 realistic messy dummy lecture transcripts saved as text files ready to feed the app tomorrow.</p>
+
+      <div class="blk-label">📖 What I'll learn</div>
+      <ul><li>How to get and manage a free Google Gemini API key.</li><li>How to call a REST API (fetch) directly from client-side JavaScript.</li><li>Why messy, realistic test data matters more than clean sample text.</li></ul>
+
+      <div class="blk-label">🛠 Features to build</div>
+      <ul><li>None yet — today is setup only, no app features.</li></ul>
+
+      <div class="blk-label">📝 Step-by-step implementation plan</div>
+      <ol>
+        <li>Go to Google AI Studio (aistudio.google.com), sign in with a Google account, generate a free Gemini API key. Copy it somewhere safe — you'll paste it into the app, never hardcode it into a file you'll share.</li>
+        <li>Create the project folder structure (see Files section below).</li>
+        <li>Create a throwaway test.html with a single button that calls the Gemini API (model: gemini-2.5-flash or gemini-2.0-flash, whichever your key has access to) with prompt "Say hello in one sentence" and alert()s the response.</li>
+        <li>Open test.html directly in your browser (double-click it, no server needed) and click the button. Confirm you get a real response back, not an error.</li>
+        <li>Write 3 dummy lecture transcripts as plain text (300–600 words each), covering different engineering subjects (e.g., Data Structures, Digital Electronics, Operating Systems). Make them messy on purpose: include filler phrases ("so basically", "umm", "okay so"), a mid-lecture tangent unrelated to the topic, and at least 2–3 distinct sub-topics per transcript so chapter detection has something real to do.</li>
+        <li>Save these as sample-1.txt, sample-2.txt, sample-3.txt in a /test-data folder.</li>
+      </ol>
+
+      <div class="blk-label">📂 Files and folders</div>
+      <div class="code">edureplay/
+  index.html          &lt;- will become the real app tomorrow (placeholder today)
+  test.html           &lt;- throwaway API test file, not shipped
+  test-data/
+    sample-1.txt
+    sample-2.txt
+    sample-3.txt
+  README.md           &lt;- one paragraph: what this project is, link to live demo (fill in later)</div>
+
+      <div class="blk-label">🔗 APIs, libraries, services, tools</div>
+      <ul><li><strong>Google AI Studio / Gemini API</strong> — free tier, no credit card. Endpoint: generativelanguage.googleapis.com.</li><li>No npm packages needed — plain fetch() works for the REST call.</li></ul>
+
+      <div class="blk-label">🧪 Testing tasks</div>
+      <ul><li>test.html returns a real Gemini response, not a 403/404 error.</li><li>Each dummy transcript, read back, genuinely sounds like a rambling lecture, not a tidy paragraph.</li></ul>
+
+      <div class="blk-label">🐞 Common issues and debugging tips</div>
+      <ul>
+        <li><strong>403 error:</strong> API key wasn't copied correctly, or Gemini API isn't enabled for your AI Studio project — re-check the key.</li>
+        <li><strong>CORS error:</strong> Shouldn't happen calling Gemini directly via fetch over HTTPS; confirm you're using the REST endpoint, not a Node-only SDK.</li>
+        <li><strong>Model name not found:</strong> Free-tier model names change; check the current model list in your AI Studio dashboard.</li>
+      </ul>
+
+      <div class="blk-label">✅ End-of-day checklist</div>
+      <ul><li>[ ] Gemini API key generated and saved securely.</li><li>[ ] test.html successfully gets a real response from Gemini.</li><li>[ ] 3 messy dummy transcripts written and saved in /test-data.</li><li>[ ] Project folder structure created.</li></ul>
+
+      <div class="blk-label">📸 Expected project state / screenshots</div>
+      <ul><li>Screenshot of the Gemini API response in test.html.</li><li>Screenshot of the folder structure.</li></ul>
+
+      <div class="blk-label">➡️ Handoff notes for Day 3</div>
+      <p>You have a confirmed-working Gemini API key and 3 real test transcripts. Day 3 builds the actual index.html app shell: paste-transcript input, an API-key settings field (localStorage), and the first real feature — chapter segmentation. A fresh AI session should first re-verify test.html still works before building further.</p>
+    </div>
+
+    <!-- DAY 3 -->
+    <div class="day-card">
+      <div class="day-eyebrow">DAY 3</div>
+      <h3>App Shell + Chapter Segmentation <span style="font-size:16px; color:var(--gray);">(Feature 1 of 3 must-ship)</span></h3>
+      <div class="day-sub">Build the real single-file app skeleton and ship the first must-ship feature.</div>
+
+      <div class="blk-label">🎯 Objective</div>
+      <p>By end of day: index.html is a real single-file app where a user pastes their Gemini API key once, pastes a transcript, clicks "Process", and sees the transcript correctly broken into labeled, ordered topic chapters.</p>
+
+      <div class="blk-label">📖 What I'll learn</div>
+      <ul><li>Structuring a single-file HTML/CSS/JS app cleanly.</li><li>Prompt engineering for structured output (asking Gemini for JSON, parsing it reliably).</li><li>Storing a user-provided secret (API key) safely in localStorage instead of hardcoding it.</li></ul>
+
+      <div class="blk-label">🛠 Features to build</div>
+      <ul><li>Settings panel: paste & save Gemini API key (localStorage).</li><li>Transcript input: large textarea + "Process Lecture" button.</li><li>Chapter segmentation: Gemini call returning ordered {chapter_title, content} objects.</li><li>Basic results view: chapters rendered as a vertical list of labeled sections.</li></ul>
+
+      <div class="blk-label">📝 Step-by-step implementation plan</div>
+      <ol>
+        <li>Build the HTML skeleton: header, collapsible settings section for the API key, a textarea for transcript paste, a "Process Lecture" button, and an empty results div.</li>
+        <li>Write getApiKey() — reads from localStorage, shows a friendly message if missing instead of silently failing.</li>
+        <li>Write callGemini(prompt) — one reusable async function wrapping fetch(), handling non-200 responses explicitly, returning the text response.</li>
+        <li>Design the chapter-segmentation prompt: instruct Gemini to return ONLY valid JSON, an array of {chapter_title, content}, using only text present in the transcript — not inventing content.</li>
+        <li>Parse the JSON defensively: strip markdown code fences before JSON.parse, wrap in try/catch with a clear on-screen error if parsing fails.</li>
+        <li>Render each chapter as a card, in original order.</li>
+        <li>Test against all 3 dummy transcripts from Day 2 — confirm chapter boundaries make sense and the tangent paragraph is handled reasonably, not silently deleted.</li>
+      </ol>
+
+      <div class="blk-label">📂 Files and folders</div>
+      <div class="code">edureplay/
+  index.html   &lt;- now the real app: settings, input, chapters view
+  (test.html can be deleted once index.html's own Gemini call works)</div>
+
+      <div class="blk-label">🔗 APIs, libraries, services, tools</div>
+      <ul><li>Gemini API (generateContent endpoint), same key from Day 2.</li><li>No external JS libraries yet — vanilla JS keeps this dependency-free.</li></ul>
+
+      <div class="blk-label">🧪 Testing tasks</div>
+      <ul><li>Process all 3 dummy transcripts; confirm each produces 2+ distinct, sensible chapters.</li><li>Test with the API key field empty — confirm a friendly error, not a console-only crash.</li><li>Test with a very short (2-sentence) transcript — confirm it doesn't crash.</li></ul>
+
+      <div class="blk-label">🐞 Common issues and debugging tips</div>
+      <ul>
+        <li><strong>Gemini wraps JSON in ```json fences:</strong> Strip code fences with a regex before JSON.parse — the single most common failure here.</li>
+        <li><strong>Chapters missing content or hallucinated:</strong> Tighten the prompt: "use only text present in the transcript, do not summarize or invent content at this stage."</li>
+        <li><strong>Rate limit / 429 error:</strong> Add a small delay between repeated test runs.</li>
+      </ul>
+
+      <div class="blk-label">✅ End-of-day checklist</div>
+      <ul><li>[ ] API key can be saved once and persists across page reloads.</li><li>[ ] Pasting any test transcript produces correct, ordered chapters.</li><li>[ ] Errors show a readable on-screen message, not a silent failure.</li></ul>
+
+      <div class="blk-label">📸 Expected project state / screenshots</div>
+      <ul><li>Screenshot of the settings panel with API key saved.</li><li>Screenshot of a processed transcript showing 3+ labeled chapters.</li></ul>
+
+      <div class="blk-label">➡️ Handoff notes for Day 4</div>
+      <p>Chapter segmentation (must-ship feature 1) works. Keep the chapters array in a JS variable/object per lecture — Day 4 adds a second Gemini call per chapter to generate notes, and needs this data structure intact.</p>
+    </div>
+
+    <!-- DAY 4 -->
+    <div class="day-card">
+      <div class="day-eyebrow">DAY 4</div>
+      <h3>Section Notes Generation <span style="font-size:16px; color:var(--gray);">(Feature 2 of 3 must-ship)</span></h3>
+      <div class="day-sub">Add AI-generated revision notes for each chapter.</div>
+
+      <div class="blk-label">🎯 Objective</div>
+      <p>By end of day: each chapter card shows not just raw transcript content, but a concise, well-written revision note summarizing that chapter.</p>
+
+      <div class="blk-label">📖 What I'll learn</div>
+      <ul><li>Chaining multiple AI calls per user action without freezing the UI.</li><li>Prompting for summarization quality (exam-revision style, not just a shorter paraphrase).</li><li>Basic async UI patterns: per-chapter loading state.</li></ul>
+
+      <div class="blk-label">🛠 Features to build</div>
+      <ul><li>generateNotes(chapterContent) per chapter, run automatically right after segmentation.</li><li>Per-chapter loading state while that chapter's note is pending.</li><li>Toggle per chapter: raw transcript excerpt vs. generated notes.</li></ul>
+
+      <div class="blk-label">📝 Step-by-step implementation plan</div>
+      <ol>
+        <li>Design the notes prompt: given one chapter's content, ask for 4–8 concise bullet-point revision notes — for exam study, not a plot summary.</li>
+        <li>Loop over each chapter and fire a generateNotes call. Use Promise.all for parallel, or sequential with a small delay if you hit rate limits — test both.</li>
+        <li>Show a loading spinner/text per chapter card until that response returns.</li>
+        <li>Add a toggle button per chapter ("Show original text" / "Show notes"), defaulting to notes.</li>
+        <li>Re-test all 3 dummy transcripts end-to-end: paste → chapters appear → notes populate per chapter without manual refresh.</li>
+      </ol>
+
+      <div class="blk-label">📂 Files and folders</div>
+      <div class="code">edureplay/
+  index.html   &lt;- add generateNotes(), per-chapter loading state, toggle UI</div>
+
+      <div class="blk-label">🔗 APIs, libraries, services, tools</div>
+      <ul><li>Same Gemini API, one additional call per chapter (cap chapters per lecture at ~6 to respect free-tier rate limits).</li></ul>
+
+      <div class="blk-label">🧪 Testing tasks</div>
+      <ul><li>Notes are genuinely more concise than raw transcript content, not just a copy.</li><li>Loading state shows and clears correctly for every chapter.</li><li>Test a 5–6 chapter transcript — confirm no silent rate-limit failures.</li></ul>
+
+      <div class="blk-label">🐞 Common issues and debugging tips</div>
+      <ul>
+        <li><strong>Rate limit errors with many parallel calls:</strong> Switch to a small sequential queue if you see 429s.</li>
+        <li><strong>Notes too generic/short:</strong> Add "be specific to this content, avoid generic filler" to the prompt.</li>
+        <li><strong>UI looks frozen:</strong> Confirm loading text is set in the DOM before the async call starts.</li>
+      </ul>
+
+      <div class="blk-label">✅ End-of-day checklist</div>
+      <ul><li>[ ] Every chapter gets real, concise generated notes automatically.</li><li>[ ] Loading indicators work correctly per chapter.</li><li>[ ] Toggle between notes and original text works.</li><li>[ ] Tested against all 3 dummy transcripts without rate-limit failures.</li></ul>
+
+      <div class="blk-label">📸 Expected project state / screenshots</div>
+      <ul><li>Screenshot showing a fully processed lecture: chapters + populated notes.</li><li>Screenshot of loading state mid-generation.</li></ul>
+
+      <div class="blk-label">➡️ Handoff notes for Day 5</div>
+      <p>Both must-ship AI features (chapters, notes) now work. This is the checkpoint referenced in the PRD's cutoff rule: Day 5 builds localStorage history (still must-ship); only after that is confirmed working do Days 6+ attempt stretch features, cutting from the bottom if time runs out.</p>
+    </div>
+
+    <!-- DAY 5 -->
+    <div class="day-card">
+      <div class="day-eyebrow">DAY 5</div>
+      <h3>Lecture History via localStorage <span style="font-size:16px; color:var(--gray);">(Feature 3 of 3 must-ship)</span></h3>
+      <div class="day-sub">Make EduReplay a real multi-lecture revision tool, not a one-shot demo.</div>
+
+      <div class="blk-label">🎯 Objective</div>
+      <p>By end of day: processing a lecture saves it permanently in the browser; a history panel lists all past lectures and lets you reopen any of them without reprocessing.</p>
+
+      <div class="blk-label">📖 What I'll learn</div>
+      <ul><li>Using localStorage as a lightweight JSON database.</li><li>Structuring saved records with IDs so they can be listed, opened, deleted.</li><li>Basic state management for switching between "processing view" and "viewing a saved lecture."</li></ul>
+
+      <div class="blk-label">🛠 Features to build</div>
+      <ul><li>Auto-save: {id, title, date, chapters} to localStorage after generation finishes.</li><li>History panel: list of saved lectures by title + date.</li><li>Click a history item → loads its saved chapters/notes instantly, no new API calls.</li><li>Delete button per history item.</li><li>Simple auto-title from the first chapter, editable by the user.</li></ul>
+
+      <div class="blk-label">📝 Step-by-step implementation plan</div>
+      <ol>
+        <li>Design the schema: one localStorage key (edureplay_lectures) holding a JSON array of { id: timestamp, title, dateProcessed, chapters: [{title, content, notes}] }.</li>
+        <li>Write saveLecture(lecture), getAllLectures(), deleteLecture(id) wrapping getItem/setItem with JSON.parse/stringify, each in a try/catch.</li>
+        <li>After Day 4's notes generation completes, call saveLecture() with a simple prompt to confirm/edit the auto-derived title.</li>
+        <li>Build the history panel listing all saved lectures (title + date), newest first.</li>
+        <li>Clicking a history entry switches the main view to that lecture's saved chapters/notes directly from storage — must work even without an internet connection or valid API key.</li>
+        <li>Add a delete (trash icon) per entry with a confirm() before removing.</li>
+        <li>Test: process 3 different lectures, reload the browser page entirely, confirm all 3 are still listed and openable.</li>
+      </ol>
+
+      <div class="blk-label">📂 Files and folders</div>
+      <div class="code">edureplay/
+  index.html   &lt;- add storage logic: saveLecture, getAllLectures, deleteLecture,
+                  history panel UI, view-switching between 'new lecture' and 'saved lecture'</div>
+
+      <div class="blk-label">🔗 APIs, libraries, services, tools</div>
+      <ul><li>Browser localStorage API only — no external service.</li></ul>
+
+      <div class="blk-label">🧪 Testing tasks</div>
+      <ul><li>Process 3 lectures, reload fully, confirm history persists and each opens correctly.</li><li>Delete one entry, confirm it's actually removed after reload.</li><li>Open a saved lecture with no API key set — confirm it still works.</li></ul>
+
+      <div class="blk-label">🐞 Common issues and debugging tips</div>
+      <ul>
+        <li><strong>Data disappears after reload:</strong> Confirm JSON.stringify before setItem and JSON.parse after getItem.</li>
+        <li><strong>Old data breaks after schema change:</strong> Write defensive code tolerating missing fields (e.g., chapter.notes || 'Not generated').</li>
+        <li><strong>localStorage quota exceeded:</strong> Unlikely at this scale; cap history to ~20 lectures if it happens.</li>
+      </ul>
+
+      <div class="blk-label">✅ End-of-day checklist</div>
+      <ul><li>[ ] All 3 must-ship features work together: chapters, notes, persistent history.</li><li>[ ] History survives a full page reload.</li><li>[ ] Delete works correctly.</li><li>[ ] Back up this version before attempting stretch features.</li></ul>
+
+      <div class="blk-label">📸 Expected project state / screenshots</div>
+      <ul><li>Screenshot of the history panel with 3+ saved lectures.</li><li>Screenshot of reopening a saved lecture instantly.</li></ul>
+
+      <div class="checkpoint">
+        <strong>CHECKPOINT:</strong> all must-ship features are complete and working together — this is a legitimate, demoable v1.0 even if nothing further gets built. Back this version up (copy the file, or commit to git) before touching stretch features.
+      </div>
+
+      <div class="blk-label" style="margin-top:16px;">➡️ Handoff notes for Day 6</div>
+      <p>Day 6 begins Q&A search (stretch feature #1). If Day 6 doesn't go well, it is fully acceptable to skip straight to Day 8's polish/testing work using this checkpoint as the final feature set.</p>
+    </div>
+
+    <!-- DAY 6 -->
+    <div class="day-card">
+      <div class="day-eyebrow">DAY 6</div>
+      <h3>Q&A Search with Source Attribution <span style="font-size:16px; color:var(--gray);">(Stretch — build 2nd)</span></h3>
+      <div class="day-sub">Only attempt this because must-ship features are done. Cut without hesitation if it stalls.</div>
+
+      <div class="blk-label">🎯 Objective</div>
+      <p>By end of day (if time allows): a user can type a question about a saved lecture and get an answer, along with which chapter that answer came from.</p>
+
+      <div class="blk-label">📖 What I'll learn</div>
+      <ul><li>A lightweight retrieval pattern (context-stuffing) without embeddings/vector databases.</li><li>Designing prompts that must cite their source, not just answer freely.</li></ul>
+
+      <div class="blk-label">🛠 Features to build</div>
+      <ul><li>A question input box shown when viewing any lecture.</li><li>On submit: send all chapters (title+content) plus the question to Gemini, asking it to answer using ONLY that content and name the source chapter.</li><li>Display the answer plus a "Source: Chapter X — title" line, with click-to-jump.</li></ul>
+
+      <div class="blk-label">📝 Step-by-step implementation plan</div>
+      <ol>
+        <li>Add a question input + submit button to the lecture-viewing screen.</li>
+        <li>Build the prompt: concatenate all chapters as "[Chapter N: title]\ncontent..." blocks, followed by the question, instructing Gemini to answer using only this material, say "I don't know based on this lecture" if not present, and always state the chapter number.</li>
+        <li>Watch prompt size — for long transcripts this could approach context limits; acceptable for v1.0, note as a known limitation.</li>
+        <li>Keep the response as plain text (simpler, lower-risk than Day 3's JSON parsing) and display directly with the chapter reference highlighted.</li>
+        <li>Add click-to-jump: clicking the chapter reference scrolls to/highlights that chapter card.</li>
+        <li>Test with 5+ real questions per test transcript, including one NOT answerable from the lecture, to confirm the "I don't know" path works.</li>
+      </ol>
+
+      <div class="blk-label">📂 Files and folders</div>
+      <div class="code">edureplay/
+  index.html   &lt;- add question input, askQuestion() function, answer+source display</div>
+
+      <div class="blk-label">🔗 APIs, libraries, services, tools</div>
+      <ul><li>Same Gemini API — no new service needed.</li></ul>
+
+      <div class="blk-label">🧪 Testing tasks</div>
+      <ul><li>5 answerable questions per test transcript return correct chapter attribution.</li><li>1 unanswerable question per transcript correctly triggers "I don't know" instead of a hallucinated answer.</li></ul>
+
+      <div class="blk-label">🐞 Common issues and debugging tips</div>
+      <ul>
+        <li><strong>Model hallucinates an answer:</strong> Strengthen the prompt: "If the answer is not explicitly present, say so directly — do not guess."</li>
+        <li><strong>Wrong chapter cited:</strong> Make sure chapter numbers in the prompt exactly match what you display in the UI.</li>
+      </ul>
+
+      <div class="cutoff">
+        <strong>✅/CUTOFF CHECK — binding rule:</strong> IF working reliably by end of today, keep it and move to Day 7. IF NOT working reliably: STOP. Revert to the Day 5 checkpoint and proceed directly to Day 8 (testing/polish) with Day 7 (quiz) skipped entirely. Follow this rule — don't relitigate it under time pressure.
+      </div>
+
+      <div class="blk-label" style="margin-top:16px;">📸 Expected project state / screenshots</div>
+      <ul><li>Screenshot of a question + correct answer + source chapter citation.</li></ul>
+
+      <div class="blk-label">➡️ Handoff notes for Day 7</div>
+      <p>If Q&A works: Day 7 attempts quiz generation. If Q&A does NOT work reliably: skip Day 7 entirely and tell the next session "Q&A was cut per the binding cutoff rule; proceed straight to Day 8 testing on the Day 5 checkpoint feature set."</p>
+    </div>
+
+    <!-- DAY 7 -->
+    <div class="day-card">
+      <div class="day-eyebrow">DAY 7</div>
+      <h3>Revision Quiz Generation <span style="font-size:16px; color:var(--gray);">(Stretch — cut first if behind)</span></h3>
+      <div class="day-sub">Only attempted if Day 6's Q&A shipped successfully. Otherwise this day is skipped entirely.</div>
+
+      <div class="blk-label">🎯 Objective</div>
+      <p>By end of day (only if Day 6 succeeded): each chapter has a short auto-generated quiz a student can take to self-check revision.</p>
+
+      <div class="blk-label">📖 What I'll learn</div>
+      <ul><li>Generating structured quiz data (question, options, correct answer) reliably as JSON.</li><li>Simple client-side quiz-taking UI, no backend scoring needed.</li></ul>
+
+      <div class="blk-label">🛠 Features to build</div>
+      <ul><li>Per-chapter "Generate Quiz" button (on-demand, not automatic, to conserve free-tier requests).</li><li>3–5 multiple-choice questions per chapter, based only on that chapter's content.</li><li>Simple quiz UI: select an option, reveal correct answer with a brief explanation.</li></ul>
+
+      <div class="blk-label">📝 Step-by-step implementation plan</div>
+      <ol>
+        <li>Design the quiz prompt: given one chapter's content, return ONLY valid JSON — an array of {question, options: [4 strings], correct_index, explanation}, based only on the given content.</li>
+        <li>Add a "Generate Quiz" button per chapter card (on-demand).</li>
+        <li>Parse defensively exactly as in Day 3 (strip code fences before JSON.parse).</li>
+        <li>Render each question with clickable options; on click, highlight correct/incorrect and show the explanation.</li>
+        <li>Save generated quizzes into the same localStorage lecture record (Day 5's schema) so they persist without regenerating.</li>
+        <li>Test on 2–3 chapters across different transcripts — confirm questions are answerable from that chapter's content, not generic trivia.</li>
+      </ol>
+
+      <div class="blk-label">📂 Files and folders</div>
+      <div class="code">edureplay/
+  index.html   &lt;- add generateQuiz(), quiz UI, extend saved-lecture schema with quiz field</div>
+
+      <div class="blk-label">🔗 APIs, libraries, services, tools</div>
+      <ul><li>Same Gemini API, no new service.</li></ul>
+
+      <div class="blk-label">🧪 Testing tasks</div>
+      <ul><li>Generate quizzes for 3 chapters, confirm all questions are answerable from that specific chapter's content.</li><li>Click through both correct and incorrect options, confirm feedback displays correctly.</li></ul>
+
+      <div class="blk-label">🐞 Common issues and debugging tips</div>
+      <ul>
+        <li><strong>Questions too vague/generic:</strong> Add "ask about specific facts, terms, or relationships mentioned in this exact content."</li>
+        <li><strong>JSON parse failures:</strong> Same fix pattern as Day 3 — strip markdown fences before parsing.</li>
+      </ul>
+
+      <div class="blk-label">✅ End-of-day checklist</div>
+      <ul><li>[ ] IF attempted and works: all 5 features are complete — rare, and worth being proud of.</li><li>[ ] IF skipped (per Day 6 cutoff): confirm the Day 5 checkpoint is still fully intact and working.</li></ul>
+
+      <div class="blk-label">📸 Expected project state / screenshots</div>
+      <ul><li>Screenshot of a quiz being taken, showing correct-answer feedback (if built).</li></ul>
+
+      <div class="blk-label">➡️ Handoff notes for Day 8</div>
+      <p>Whatever feature set exists at this point (3, 4, or 5 features) is FINAL. No new features start from Day 8 onward — the remaining days are testing, polish, deployment, and pitch prep only.</p>
+    </div>
+
+    <!-- DAY 8 -->
+    <div class="day-card">
+      <div class="day-eyebrow">DAY 8</div>
+      <h3>Testing, Bug Fixing, Real User Testing</h3>
+      <div class="day-sub">Feature-freeze is in effect. Today is entirely about making what exists reliable.</div>
+
+      <div class="blk-label">🎯 Objective</div>
+      <p>By end of day: the app has been tested end-to-end by you and by 2–3 classmates on their own devices, with any real bugs found and fixed.</p>
+
+      <div class="blk-label">📖 What I'll learn</div>
+      <ul><li>How to run a structured test pass instead of ad-hoc clicking around.</li><li>How to gather and prioritize real user feedback under time pressure.</li></ul>
+
+      <div class="blk-label">🛠 Features to build</div>
+      <ul><li>None — feature freeze. Bug fixes only.</li></ul>
+
+      <div class="blk-label">📝 Step-by-step implementation plan</div>
+      <ol>
+        <li>Run a full manual test pass yourself: fresh browser/incognito, no API key set — confirm the app guides you to add one rather than breaking silently.</li>
+        <li>Add your API key, process all 3 dummy transcripts fresh, confirm every shipped feature works without console errors.</li>
+        <li>Share the local file (or a temporary local server link) with 2–3 classmates. Ask each to get their own free Gemini key, paste in a dummy transcript, and try to break it — don't guide them, just watch.</li>
+        <li>Log every issue they hit, however small. Sort into "breaks the demo" vs. "cosmetic/nice-to-have."</li>
+        <li>Fix only the "breaks the demo" issues today. Cosmetic issues get fixed tomorrow only if time allows — do not let polish eat into deployment day.</li>
+      </ol>
+
+      <div class="blk-label">📂 Files and folders</div>
+      <div class="code">edureplay/
+  index.html   &lt;- bug fixes only, no new features
+  BUGLIST.md   &lt;- running list of found issues and their status (fixed / deferred)</div>
+
+      <div class="blk-label">🔗 APIs, libraries, services, tools</div>
+      <ul><li>None new.</li></ul>
+
+      <div class="blk-label">🧪 Testing tasks</div>
+      <ul><li>Full run-through with no API key set (must fail gracefully).</li><li>Full run-through with a valid key, all 3 transcripts.</li><li>At least 2 classmates test independently and report real friction points.</li></ul>
+
+      <div class="blk-label">🐞 Common issues and debugging tips</div>
+      <ul>
+        <li><strong>Classmate's key behaves differently:</strong> Free-tier quotas are per-account — real info for the pitch, not necessarily a bug.</li>
+        <li><strong>Works on your machine, not theirs:</strong> Check browser differences — Safari's localStorage/fetch behavior occasionally differs from Chrome.</li>
+      </ul>
+
+      <div class="blk-label">✅ End-of-day checklist</div>
+      <ul><li>[ ] 2–3 classmates have tested independently.</li><li>[ ] All demo-breaking bugs fixed.</li><li>[ ] Cosmetic issue list exists and is prioritized for tomorrow, if time allows.</li></ul>
+
+      <div class="blk-label">📸 Expected project state / screenshots</div>
+      <ul><li>Screenshot or note of classmate feedback session.</li><li>BUGLIST.md showing fixed vs deferred issues.</li></ul>
+
+      <div class="blk-label">➡️ Handoff notes for Day 9</div>
+      <p>The app is now stable on multiple devices/users. Day 9 is deployment (a real public URL) plus any remaining cosmetic polish — in that priority order.</p>
+    </div>
+
+    <!-- DAY 9 -->
+    <div class="day-card">
+      <div class="day-eyebrow">DAY 9</div>
+      <h3>Deployment + Visual Polish</h3>
+      <div class="day-sub">Get a real public URL live, then spend any remaining time on visual polish — in that order.</div>
+
+      <div class="blk-label">🎯 Objective</div>
+      <p>By end of day: EduReplay is live at a public URL that works for a stranger with zero setup beyond having their own free Gemini key.</p>
+
+      <div class="blk-label">📖 What I'll learn</div>
+      <ul><li>Deploying a static single-file site (no build process, no server) to a free host.</li><li>Basic visual design polish: spacing, color consistency, empty/loading states.</li></ul>
+
+      <div class="blk-label">🛠 Features to build</div>
+      <ul><li>None — deployment and polish only, still feature-frozen.</li></ul>
+
+      <div class="blk-label">📝 Step-by-step implementation plan</div>
+      <ol>
+        <li>Choose a free static host (e.g., GitHub Pages: create a public repo, push index.html, enable Pages in repo settings pointing at the main branch).</li>
+        <li>Confirm the live URL loads correctly, and a fresh browser profile can add an API key and process a transcript successfully.</li>
+        <li>Add a short in-app note near the API key field: "Get your free key at aistudio.google.com" with a link.</li>
+        <li>With time remaining, do a visual pass: consistent spacing, a clear empty-state message, clear loading states, readable typography, dark-navy/orange design system for consistency across your challenge portfolio.</li>
+        <li>Do a final full test pass on the live URL, not just locally.</li>
+        <li>Update README.md with the live link and a one-paragraph description.</li>
+      </ol>
+
+      <div class="blk-label">📂 Files and folders</div>
+      <div class="code">edureplay/
+  index.html   &lt;- final polish pass
+  README.md    &lt;- add live demo link</div>
+
+      <div class="blk-label">🔗 APIs, libraries, services, tools</div>
+      <ul><li>GitHub Pages (or any equivalent free static host) — no paid tools.</li></ul>
+
+      <div class="blk-label">🧪 Testing tasks</div>
+      <ul><li>Load the live URL in a completely fresh browser profile with no prior localStorage.</li><li>Full feature test on the deployed version, not just local file.</li></ul>
+
+      <div class="blk-label">🐞 Common issues and debugging tips</div>
+      <ul>
+        <li><strong>GitHub Pages shows a blank page:</strong> Check Pages settings point at the correct branch, and index.html is at the root.</li>
+        <li><strong>Works locally, breaks live:</strong> Usually a path issue — minimal risk here since it's a single file with no external assets.</li>
+      </ul>
+
+      <div class="blk-label">✅ End-of-day checklist</div>
+      <ul><li>[ ] Live public URL works end-to-end for a first-time visitor.</li><li>[ ] Visual polish pass done (time-permitting, after deployment confirmed working).</li><li>[ ] README updated with the live link.</li></ul>
+
+      <div class="blk-label">📸 Expected project state / screenshots</div>
+      <ul><li>Screenshot of the live deployed app, working, at its public URL.</li></ul>
+
+      <div class="blk-label">➡️ Handoff notes for Day 10</div>
+      <p>The product is done and live. Day 10 is entirely about the pitch: rehearsing the demo on the actual live link, and finalizing the honest narrative — intelligence layer built, video capture as named future scope.</p>
+    </div>
+
+    <!-- DAY 10 -->
+    <div class="day-card">
+      <div class="day-eyebrow">DAY 10</div>
+      <h3>Final Demo Rehearsal + Pitch Delivery</h3>
+      <div class="day-sub">No new building. Prove the live product works and deliver the pitch with a clean, honest story.</div>
+
+      <div class="blk-label">🎯 Objective</div>
+      <p>By end of day: you can confidently demo the live EduReplay link in under 2 minutes and present the pitch deck, ready for AB Talks submission/judging.</p>
+
+      <div class="blk-label">📖 What I'll learn</div>
+      <ul><li>How to run a tight, rehearsed live product demo instead of an improvised one.</li><li>How to present technical scope decisions (what was cut and why) as a strength, not an apology.</li></ul>
+
+      <div class="blk-label">🛠 Features to build</div>
+      <ul><li>None. Zero new code today.</li></ul>
+
+      <div class="blk-label">📝 Step-by-step implementation plan</div>
+      <ol>
+        <li>Prepare your demo transcript in advance (use a polished dummy transcript) so you're not typing/pasting live under pressure.</li>
+        <li>Rehearse the live demo flow at least 3 times end-to-end on the actual deployed URL: open link → add key (or pre-saved on the demo device) → paste transcript → show chapters → show notes → (Q&A/quiz if built) → show history panel with multiple past lectures.</li>
+        <li>Time it — aim for the live-demo portion under 2 minutes.</li>
+        <li>Rehearse the pitch script: Problem → Solution → Demo → What's built vs. future scope → Vision. Practice saying plainly that video capture/auto-transcription is the documented next phase — framed as "we proved the hard part first," not an excuse.</li>
+        <li>Have a backup: a short screen-recording of the demo working, in case live Wi-Fi/API issues occur during judging.</li>
+        <li>Do a final check of the pitch deck and PRD for consistency — no slide should overclaim features that were cut, if they weren't actually shipped.</li>
+      </ol>
+
+      <div class="blk-label">📂 Files and folders</div>
+      <div class="code">edureplay/
+  (no code changes expected today)</div>
+
+      <div class="blk-label">🔗 APIs, libraries, services, tools</div>
+      <ul><li>None new — today is presentation, not engineering.</li></ul>
+
+      <div class="blk-label">🧪 Testing tasks</div>
+      <ul><li>Final live-link test immediately before presenting, as close to demo time as practical.</li></ul>
+
+      <div class="blk-label">🐞 Common issues and debugging tips</div>
+      <ul>
+        <li><strong>Live demo fails during judging:</strong> Switch immediately to your backup screen-recording rather than debugging live — rehearse this switch too.</li>
+        <li><strong>Nervous about the "what's cut" conversation:</strong> Reframe: "We chose to fully build and prove the AI intelligence layer rather than spread effort thin across video capture we couldn't have made reliable in this time."</li>
+      </ul>
+
+      <div class="blk-label">✅ End-of-day checklist</div>
+      <ul><li>[ ] Live demo rehearsed 3+ times successfully on the actual deployed link.</li><li>[ ] Pitch script rehearsed with accurate built-vs-future-scope framing.</li><li>[ ] Backup screen recording exists.</li><li>[ ] PRD, blueprint, and pitch deck are consistent with what was actually shipped.</li></ul>
+
+      <div class="blk-label">📸 Expected project state / screenshots</div>
+      <ul><li>Final screenshot/recording of the complete, live, working v1.0.</li></ul>
+
+      <div class="blk-label">➡️ Handoff notes</div>
+      <p>Capstone complete. If continuing EduReplay beyond this challenge, the natural next steps are exactly the "Explicitly Out of Scope" list in the PRD — video capture, real transcription, backend/accounts — tackled with proper time allocation, not compressed into a 10-day sprint.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- PITCH DECK -->
+<!-- ============================================================ -->
+<section class="doc" id="pitch">
+  <div class="wrap">
+    <div class="doc-kicker">PITCH DECK</div>
+    <h2 class="doc-title">EduReplay — Judge-Ready Narrative</h2>
+    <div class="doc-sub">The same 8 slides delivered as your pitch deck, reproduced here for reference.</div>
+
+    <!-- Slide: Problem -->
+    <div class="deck-slide">
+      <div class="deck-kicker">PROBLEM</div>
+      <div class="deck-title">Learning continuity breaks the moment attention does</div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-num">40+</div><div class="stat-txt">lectures per week in a typical engineering program</div></div>
+        <div class="stat-card"><div class="stat-num">1 miss</div><div class="stat-txt">= no structured way to recover that content</div></div>
+        <div class="stat-card"><div class="stat-num">Random</div><div class="stat-txt">YouTube lectures rarely match your actual syllabus</div></div>
+      </div>
+      <p style="font-style:italic; color:var(--gray); margin-top:18px;">Backbenchers, latecomers, and absentees quietly fall behind — and faculty re-answer the same doubts every single year.</p>
+    </div>
+
+    <!-- Slide: Target Users -->
+    <div class="deck-slide">
+      <div class="deck-kicker">TARGET USERS</div>
+      <div class="deck-title">Built for the student who misses five minutes and loses the thread</div>
+      <div class="stat-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="stat-card"><div style="color:var(--orange); font-weight:800; font-size:13px;">PRIMARY</div><div style="font-size:20px; font-weight:800; margin:8px 0;">Engineering Students</div><div class="stat-txt" style="color:var(--gray);">Anyone who's missed content due to distraction, absence, or lateness — relying on inconsistent notes or unindexed YouTube lectures to catch up.</div></div>
+        <div class="stat-card"><div style="color:var(--orange); font-weight:800; font-size:13px;">SECONDARY (STRETCH)</div><div style="font-size:20px; font-weight:800; margin:8px 0;">Faculty</div><div class="stat-txt" style="color:var(--gray);">Field the same student doubts every year. A structured, searchable revision resource means pointing to material instead of repeating explanations.</div></div>
+      </div>
+    </div>
+
+    <!-- Slide: Solution -->
+    <div class="deck-slide">
+      <div class="deck-kicker">OUR SOLUTION</div>
+      <div class="deck-title">Paste a lecture transcript. Get a structured revision resource.</div>
+      <div class="flow-row">
+        <div class="flow-step"><div class="fnum">1</div>Paste transcript</div>
+        <div class="flow-step hi"><div class="fnum">2</div>AI segments chapters</div>
+        <div class="flow-step hi"><div class="fnum">3</div>AI generates notes</div>
+        <div class="flow-step"><div class="fnum">4</div>Saved & searchable</div>
+      </div>
+      <p style="font-style:italic; color:var(--gray); margin-top:18px;">No cameras, no recording pipeline required for v1.0 — this proves the hardest, highest-value part first: turning raw content into structured knowledge.</p>
+    </div>
+
+    <!-- Slide: Key Features -->
+    <div class="deck-slide">
+      <div class="deck-kicker">KEY FEATURES</div>
+      <div class="deck-title">What v1.0 ships — and what's next in priority order</div>
+      <div class="feat-row"><div class="fn">Chapter Segmentation</div><div class="fd">Auto-splits any transcript into labeled, ordered topics</div><span class="tag ship">SHIPPED</span></div>
+      <div class="feat-row"><div class="fn">Section Notes</div><div class="fd">Concise, exam-ready revision notes per chapter</div><span class="tag ship">SHIPPED</span></div>
+      <div class="feat-row"><div class="fn">Lecture History</div><div class="fd">Every processed lecture saved & browsable, no re-processing</div><span class="tag ship">SHIPPED</span></div>
+      <div class="feat-row"><div class="fn">Q&A Search</div><div class="fd">Ask a question, get an answer with the exact source chapter</div><span class="tag stretch">STRETCH</span></div>
+      <div class="feat-row"><div class="fn">Revision Quiz</div><div class="fd">Auto-generated self-check questions per chapter</div><span class="tag stretch">STRETCH</span></div>
+    </div>
+
+    <!-- Slide: Technical Approach -->
+    <div class="deck-slide">
+      <div class="deck-kicker">TECHNICAL APPROACH</div>
+      <div class="deck-title">Deliberately simple, on purpose</div>
+      <div class="stat-grid">
+        <div class="stat-card"><div style="color:var(--orange); font-weight:800; font-size:16px; margin-bottom:8px;">Single-File App</div><div class="stat-txt" style="color:var(--gray);">Pure HTML/CSS/JS — no backend, no build step, no server to maintain or deploy.</div></div>
+        <div class="stat-card"><div style="color:var(--orange); font-weight:800; font-size:16px; margin-bottom:8px;">Gemini API</div><div class="stat-txt" style="color:var(--gray);">Free-tier AI calls made client-side. No card required, generous daily limits, frontier-quality output at zero cost.</div></div>
+        <div class="stat-card"><div style="color:var(--orange); font-weight:800; font-size:16px; margin-bottom:8px;">Browser Storage</div><div class="stat-txt" style="color:var(--gray);">Lecture history saved via localStorage — real multi-lecture persistence with zero database or auth.</div></div>
+      </div>
+      <p style="font-style:italic; color:var(--gray); margin-top:18px;">Why this matters: every architectural choice reduces what can break in a 10-day, part-time build — not laziness, discipline.</p>
+    </div>
+
+    <!-- Slide: Future Scope -->
+    <div class="deck-slide">
+      <div class="deck-kicker">FUTURE SCOPE</div>
+      <div class="deck-title">The original vision — built once the intelligence layer is proven</div>
+      <div class="future-grid">
+        <div class="future-item"><div class="future-num">1</div>Live lecture recording (camera/mic capture)</div>
+        <div class="future-item"><div class="future-num">4</div>LMS integration for institutional rollout</div>
+        <div class="future-item"><div class="future-num">2</div>Automated video cleaning — silence & noise removal</div>
+        <div class="future-item"><div class="future-num">5</div>Personalized revision recommendations</div>
+        <div class="future-item"><div class="future-num">3</div>Speech-to-text transcription (Whisper)</div>
+        <div class="future-item"><div class="future-num">6</div>Subscription model for colleges, nationwide deployment</div>
+      </div>
+      <p style="font-style:italic; color:var(--gray); margin-top:22px;">Not cut because it's hard — cut because proving the AI core first, properly, matters more than a shallow full pipeline.</p>
+    </div>
+
+    <!-- Slide: Vision -->
+    <div class="deck-slide">
+      <div class="deck-kicker">VISION</div>
+      <div class="vision-line">Engineering colleges have attendance systems. They don't have learning-continuity systems.</div>
+      <div class="vision-sub">EduReplay closes that gap — one lecture, one student, one missed five minutes at a time.</div>
+    </div>
+
+  </div>
+</section>
+
+<footer>EduReplay Capstone Package — AB Talks 60-Day Claude AI Challenge — 10-Day Capstone</footer>
+
+</body>
+</html>
